@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}Gestión de Vehículos - ACME Trans{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item active">Vehículos</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h2"><i class="fas fa-truck text-primary me-2"></i>Gestión de Vehículos</h1>
+  <a href="{% url 'flota:vehiculo_create' %}" class="btn btn-primary">
+    <i class="fas fa-plus me-2"></i>Nuevo Vehículo
+  </a>
+</div>
+
+<!-- Estadísticas rápidas -->
+<div class="row mb-4">
+  <div class="col-md-3">
+    <div class="card text-center">
+      <div class="card-body">
+        <h5 class="card-title">{{ total_vehiculos|default:0 }}</h5>
+        <p class="card-text text-muted">Total Vehículos</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center">
+      <div class="card-body">
+        <h5 class="card-title text-success">15</h5>
+        <p class="card-text text-muted">Operativos</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center">
+      <div class="card-body">
+        <h5 class="card-title text-warning">2</h5>
+        <p class="card-text text-muted">En Mantenimiento</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center">
+      <div class="card-body">
+        <h5 class="card-title text-danger">1</h5>
+        <p class="card-text text-muted">Fuera de Servicio</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Lista de vehículos -->
+<div class="card">
+  <div class="card-header">
+    <h5 class="card-title mb-0">Lista de Vehículos</h5>
+  </div>
+  <div class="card-body">
+    {% if vehiculos %}
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>Patente</th>
+            <th>Marca/Modelo</th>
+            <th>Estado</th>
+            <th>Centro</th>
+            <th>Kilometraje</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for vehiculo in vehiculos %}
+          <tr>
+            <td><strong>{{ vehiculo.patente }}</strong></td>
+            <td>{{ vehiculo.marca }} {{ vehiculo.modelo }}</td>
+            <td>
+              <span
+                class="badge bg-{% if vehiculo.estado == 'operativo' %}success{% elif vehiculo.estado == 'mantenimiento' %}warning{% else %}danger{% endif %}">
+                {{ vehiculo.get_estado_display }}
+              </span>
+            </td>
+            <td>{{ vehiculo.centro_operacion.nombre }}</td>
+            <td>{{ vehiculo.kilometraje_actual|floatformat:0 }} km</td>
+            <td>
+              <a href="{% url 'flota:vehiculo_detail' vehiculo.pk %}" class="btn btn-sm btn-outline-primary">
+                <i class="fas fa-eye"></i>
+              </a>
+              <a href="{% url 'flota:vehiculo_edit' vehiculo.pk %}" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-edit"></i>
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+      <i class="fas fa-truck fa-3x text-muted mb-3"></i>
+      <h5 class="text-muted">No hay vehículos registrados</h5>
+      <p class="text-muted">Comience agregando vehículos a su flota</p>
+      <a href="{% url 'flota:vehiculo_create' %}" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>Agregar Primer Vehículo
+      </a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

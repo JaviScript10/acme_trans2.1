@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Sistema ACME Trans - Gestión de Flota{% endblock %}</title>
+
+  {% load static %}
+
+  <!-- Bootstrap 5.3 CSS -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Font Awesome Icons -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Custom CSS -->
+  <link href="{% static 'css/acme_trans.css' %}" rel="stylesheet">
+
+  {% block extra_css %}{% endblock %}
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
+</head>
+
+<body class="{% block body_class %}{% endblock %}">
+  <!-- Header Navigation -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top shadow">
+    <div class="container-fluid">
+      <!-- Brand Logo -->
+      <a class="navbar-brand d-flex align-items-center" href="{% url 'flota:dashboard' %}">
+        <i class="fas fa-truck me-2 fs-4"></i>
+        <strong>ACME Trans</strong>
+        <small class="ms-2 opacity-75 d-none d-md-inline">Sistema de Gestión de Flota</small>
+      </a>
+
+      <!-- Mobile menu toggle -->
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <!-- Navigation Menu -->
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+              href="{% url 'flota:dashboard' %}">
+              <i class="fas fa-tachometer-alt me-1"></i> Dashboard
+            </a>
+          </li>
+
+          {% if user.is_authenticated %}
+          <!-- Menú dinámico según rol de usuario -->
+          {% if user.profile.rol == 'operaciones' or user.profile.rol == 'administracion' or not user.profile %}
+          <li class="nav-item">
+            <a class="nav-link {% if 'vehiculos' in request.resolver_match.url_name %}active{% endif %}"
+              href="{% url 'flota:vehiculos_list' %}">
+              <i class="fas fa-truck me-1"></i> Vehículos
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if 'mantenimientos' in request.resolver_match.url_name %}active{% endif %}"
+              href="{% url 'flota:mantenimientos_list' %}">
+              <i class="fas fa-wrench me-1"></i> Mantenimientos
+            </a>
+          </li>
+          {% endif %}
+
+          <li class="nav-item">
+            <a class="nav-link {% if 'reportes' in request.resolver_match.url_name %}active{% endif %}"
+              href="{% url 'flota:reportes' %}">
+              <i class="fas fa-chart-bar me-1"></i> Reportes
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a class="nav-link position-relative {% if 'alertas' in request.resolver_match.url_name %}active{% endif %}"
+              href="{% url 'flota:alertas' %}">
+              <i class="fas fa-bell me-1"></i> Alertas
+              <span class="badge bg-danger rounded-pill position-absolute top-0 start-100 translate-middle"
+                id="alertas-count" style="font-size: 0.6em;">
+                3
+              </span>
+            </a>
+          </li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Breadcrumb Navigation -->
+    {% if user.is_authenticated %}
+    <nav aria-label="breadcrumb" class="bg-light border-bottom">
+      <div class="container-fluid py-2">
+        <ol class="breadcrumb mb-0">
+          <li class="breadcrumb-item">
+            <a href="{% url 'flota:dashboard' %}" class="text-decoration-none">
+              <i class="fas fa-home"></i> Dashboard
+            </a>
+          </li>
+          {% block breadcrumb %}{% endblock %}
+        </ol>
+      </div>
+    </nav>
+    {% endif %}
+
+    <!-- Page Content -->
+    <div class="container-fluid py-4">
+      <!-- Messages -->
+      {% if messages %}
+      <div class="row">
+        <div class="col-12">
+          {% for message in messages %}
+          <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {% if message.tags == 'error' %}
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            {% elif message.tags == 'warning' %}
+            <i class="fas fa-exclamation-circle me-2"></i>
+            {% elif message.tags == 'success' %}
+            <i class="fas fa-check-circle me-2"></i>
+            {% else %}
+            <i class="fas fa-info-circle me-2"></i>
+            {% endif %}
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Page Header -->
+      {% block page_header %}{% endblock %}
+
+      <!-- Page Content -->
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-dark text-light py-4 mt-5">
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col-md-6">
+          <h5 class="fw-bold">
+            <i class="fas fa-truck me-2"></i>ACME Trans SpA
+          </h5>
+          <p class="mb-1">Sistema de Gestión de Mantenimiento de Flota</p>
+          <small class="text-muted">
+            RUT: 76.355.650-K | Versión: 1.0.0
+          </small>
+        </div>
+        <div class="col-md-6 text-md-end">
+          <h6 class="fw-bold">Centros Operacionales</h6>
+          <small class="text-muted">
+            <i class="fas fa-map-marker-alt me-1"></i> Santiago - Osorno - Coquimbo<br>
+            <i class="fas fa-phone me-1"></i> +56 2 2345 6789<br>
+            <i class="fas fa-envelope me-1"></i> info@acmetrans.cl
+          </small>
+        </div>
+      </div>
+      <hr class="my-3">
+      <div class="row align-items-center">
+        <div class="col-md-6">
+          <small class="text-muted">
+            © 2025 ACME Trans SpA. Todos los derechos reservados.
+          </small>
+        </div>
+        <div class="col-md-6 text-md-end">
+          <small class="text-muted">
+            Desarrollado por: Javier Ruiz, Maximiliano Casanova, Camilo Caballero
+          </small>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bootstrap Bundle with Popper -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+  <!-- jQuery (for AJAX operations) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.0/jquery.min.js"></script>
+
+  <!-- Chart.js for dashboards -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+
+  <!-- Custom JavaScript -->
+  <script src="{% static 'js/acme_trans.js' %}"></script>
+
+  <!-- Page specific JavaScript -->
+  {% block extra_js %}{% endblock %}
+
+  <!-- Global JavaScript initialization -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      // Initialize tooltips
+      var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+      var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+      });
+
+      // Initialize popovers
+      var popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));
+      var popoverList = popoverTriggerList.map(function (popoverTriggerEl) {
+        return new bootstrap.Popover(popoverTriggerEl);
+      });
+
+      // Auto-hide alerts after 5 seconds
+      setTimeout(function () {
+        $('.alert').fadeOut('slow');
+      }, 5000);
+
+      // Load dashboard stats if on dashboard
+      if (window.location.pathname.includes('dashboard') || window.location.pathname === '/') {
+        loadDashboardStats();
+      }
+    });
+
+    // Function to load dashboard statistics via AJAX
+    function loadDashboardStats() {
+      fetch('{% url "flota:api_dashboard_stats" %}')
+        .then(response => response.json())
+        .then(data => {
+          // Update counters
+          document.getElementById('alertas-count').textContent = data.alertas.total;
+
+          // Update dashboard if elements exist
+          const totalVehiculos = document.getElementById('total-vehiculos');
+          if (totalVehiculos) {
+            totalVehiculos.textContent = data.vehiculos.total;
+          }
+
+          const operativos = document.getElementById('vehiculos-operativos');
+          if (operativos) {
+            operativos.textContent = data.vehiculos.operativos;
+          }
+
+          const mantenimiento = document.getElementById('vehiculos-mantenimiento');
+          if (mantenimiento) {
+            mantenimiento.textContent = data.vehiculos.mantenimiento;
+          }
+
+          const fueraServicio = document.getElementById('vehiculos-fuera-servicio');
+          if (fueraServicio) {
+            fueraServicio.textContent = data.vehiculos.fuera_servicio;
+          }
+        })
+        .catch(error => {
+          console.error('Error loading dashboard stats:', error);
+        });
+    }
+  </script>
+</body>
+
+</html>
+
+<!-- User Menu -->
+<ul class="navbar-nav">
+  {% if user.is_authenticated %}
+  <li class="nav-item dropdown">
+    <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="navbarDropdown" role="button"
+      data-bs-toggle="dropdown">
+      <i class="fas fa-user-circle me-2 fs-5"></i>
+      <div class="d-flex flex-column align-items-start">
+        <small class="fw-bold">{{ user.get_full_name|default:user.username }}</small>
+        <small class="text-light opacity-75">
+          {% if user.profile %}{{ user.profile.get_rol_display }}{% else %}Usuario{% endif %}
+        </small>
+      </div>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end">
+      <li>
+        <h6 class="dropdown-header">
+          <i class="fas fa-building me-1"></i>
+          ACME Trans SpA
+        </h6>
+      </li>
+      <li>
+        <hr class="dropdown-divider">
+      </li>
+      <li>
+        <a class="dropdown-item" href="#">
+          <i class="fas fa-user me-2"></i> Mi Perfil
+        </a>
+      </li>
+      <li>
+        <a class="dropdown-item" href="#">
+          <i class="fas fa-cog me-2"></i> Configuración
+        </a>
+      </li>
+      <li>
+        <hr class="dropdown-divider">
+      </li>
+      <li>
+        <a class="dropdown-item text-danger" href="{% url 'logout' %}">
+          <i class="fas fa-sign-out-alt me-2"></i> Cerrar Sesión
+        </a>
+      </li>
+    </ul>
+  </li>
+  {% else %}
+  <li class="nav-item">
+    <a class="nav-link" href="{% url 'login' %}">
+      <i class="fas fa-sign-in-alt me-1"></i> Iniciar Sesión
+    </a>
+  </li>
+  {% endif %}
+</ul>

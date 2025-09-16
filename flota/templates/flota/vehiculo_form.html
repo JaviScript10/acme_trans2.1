@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if object %}Editar Vehículo{% else %}Nuevo Vehículo{% endif %} - ACME Trans{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item"><a href="{% url 'flota:vehiculos_list' %}">Vehículos</a></li>
+<li class="breadcrumb-item active">{% if object %}Editar{% else %}Nuevo{% endif %}</li>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-lg-8 mx-auto">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="card-title mb-0">
+          <i class="fas fa-truck me-2"></i>
+          {% if object %}Editar Vehículo: {{ object.patente }}{% else %}Registrar Nuevo Vehículo{% endif %}
+        </h5>
+      </div>
+      <div class="card-body">
+        <div class="alert alert-info">
+          <i class="fas fa-info-circle me-2"></i>
+          Complete la información básica del vehículo. Los campos marcados con (*) son obligatorios.
+        </div>
+
+        <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+          {% csrf_token %}
+
+          <div class="row">
+            <div class="col-md-4 mb-3">
+              <label class="form-label">Patente *</label>
+              <input type="text" class="form-control" name="patente" placeholder="XX-1234" pattern="[A-Z]{2}-[0-9]{4}"
+                value="{{ form.patente.value|default:'' }}" required>
+              <div class="invalid-feedback">
+                Ingrese una patente válida (formato: XX-1234)
+              </div>
+            </div>
+            <div class="col-md-4 mb-3">
+              <label class="form-label">Marca *</label>
+              <select class="form-select" name="marca" required>
+                <option value="">Seleccione marca</option>
+                <option value="Mercedes-Benz">Mercedes-Benz</option>
+                <option value="Volvo">Volvo</option>
+                <option value="Scania">Scania</option>
+                <option value="MAN">MAN</option>
+                <option value="Iveco">Iveco</option>
+                <option value="Ford">Ford</option>
+                <option value="Chevrolet">Chevrolet</option>
+              </select>
+            </div>
+            <div class="col-md-4 mb-3">
+              <label class="form-label">Modelo *</label>
+              <input type="text" class="form-control" name="modelo" placeholder="Ej: Actros 2644"
+                value="{{ form.modelo.value|default:'' }}" required>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-3 mb-3">
+              <label class="form-label">Año *</label>
+              <input type="number" class="form-control" name="año" min="2000" max="2030"
+                value="{{ form.año.value|default:'' }}" required>
+            </div>
+            <div class="col-md-3 mb-3">
+              <label class="form-label">Tipo *</label>
+              <select class="form-select" name="tipo_vehiculo" required>
+                <option value="">Seleccione tipo</option>
+                <option value="camion_carga">Camión de Carga</option>
+                <option value="camioneta">Camioneta</option>
+                <option value="automovil">Automóvil</option>
+                <option value="bus">Bus</option>
+                <option value="otro">Otro</option>
+              </select>
+            </div>
+            <div class="col-md-3 mb-3">
+              <label class="form-label">Estado *</label>
+              <select class="form-select" name="estado" required>
+                <option value="operativo">Operativo</option>
+                <option value="mantenimiento">En Mantenimiento</option>
+                <option value="fuera_servicio">Fuera de Servicio</option>
+                <option value="reserva">En Reserva</option>
+              </select>
+            </div>
+            <div class="col-md-3 mb-3">
+              <label class="form-label">Centro *</label>
+              <select class="form-select" name="centro_operacion" required>
+                <option value="">Seleccione centro</option>
+                <option value="1">Centro Santiago</option>
+                <option value="2">Centro Osorno</option>
+                <option value="3">Centro Coquimbo</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Kilometraje Actual *</label>
+              <input type="number" class="form-control" name="kilometraje_actual" min="0" placeholder="150000"
+                value="{{ form.kilometraje_actual.value|default:'' }}" required>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Valor Adquisición (CLP)</label>
+              <input type="number" class="form-control" name="valor_compra" min="0" step="1000" placeholder="15000000"
+                value="{{ form.valor_compra.value|default:'' }}">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Observaciones</label>
+            <textarea class="form-control" name="observaciones" rows="3"
+              placeholder="Información adicional del vehículo...">{{ form.observaciones.value|default:'' }}</textarea>
+          </div>
+
+          <hr>
+          <div class="d-flex justify-content-between">
+            <a href="{% url 'flota:vehiculos_list' %}" class="btn btn-secondary">
+              <i class="fas fa-arrow-left me-2"></i>Cancelar
+            </a>
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-save me-2"></i>
+              {% if object %}Actualizar Vehículo{% else %}Registrar Vehículo{% endif %}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Validación del formulario
+  (function () {
+    'use strict';
+    window.addEventListener('load', function () {
+      var forms = document.getElementsByClassName('needs-validation');
+      var validation = Array.prototype.filter.call(forms, function (form) {
+        form.addEventListener('submit', function (event) {
+          if (form.checkValidity() === false) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+          form.classList.add('was-validated');
+        }, false);
+      });
+    }, false);
+  })();
+
+  // Formatear patente automáticamente
+  document.querySelector('input[name="patente"]').addEventListener('input', function (e) {
+    let value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (value.length > 2) {
+      value = value.substring(0, 2) + '-' + value.substring(2, 6);
+    }
+    e.target.value = value;
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,6 @@
+Django==4.2.7
+Pillow
+django-crispy-forms
+crispy-bootstrap5
+whitenoise
+python-decouple
